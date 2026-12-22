@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Sigma Green Belt Toolkit</title>
+<meta name="description" content="Interactive Six Sigma Green Belt toolkit organised by DMAIC: charter, SIPOC, MSA, capability, hypothesis tests, FMEA, DOE, control charts and more. Runs in the browser.">
+<link rel="stylesheet" href="assets/style.css"></head>
+<body><main class="wrap">
+<h1>Six Sigma Green Belt Toolkit</h1>
+<p class="lead">Every tool a Green Belt needs on a real project, in DMAIC order. Each page tells you when to use it, walks you through the steps, loads a manufacturing example, and gives a print-ready result. No installs, no accounts; your entries stay on your device.</p>
+
+<div class="card accent">
+<h2>Start here: how a project flows</h2>
+<ol class="steps">
+<li><b>Define</b>: write the charter, pick the right project, map the process at SIPOC level, translate customer voice into CTQs.</li>
+<li><b>Measure</b>: validate the gage first (Gage R&amp;R), then collect data, check the distribution and baseline capability and sigma level.</li>
+<li><b>Analyze</b>: find the vital few with Pareto, brainstorm causes, then <i>prove</i> them with hypothesis tests and regression. Prioritise risks with FMEA.</li>
+<li><b>Improve</b>: test the key factors with DOE, choose solutions with a weighted matrix, pilot before roll-out.</li>
+<li><b>Control</b>: put control charts and a control plan in place, and hand over to the process owner.</li>
+</ol>
+<p class="small">Pass each tollgate before moving on: <a href="tools/dmaic-gates.html">DMAIC Tollgate Checklists</a>.</p>
+</div>
+
+<div class="card" id="finder">
+<h2>I need to... (find the right tool)</h2>
+<div class="row"><select id="need" class="grow" aria-label="What do you need to do"></select><a id="needgo" class="btn primary" href="#">Open tool →</a></div>
+<p class="small" id="needwhy" style="margin:8px 0 0"></p>
+</div>
+
+<div id="tools"></div>
+
+<div class="card phase-ref accent">
+<h2>Preparing for the CSSC Green Belt exam?</h2>
+<p>Question bank by DMAIC domain with explanations, flashcards, an open-book formula sheet and a study plan are in <a href="exam/index.html"><b>Exam Prep</b></a>.</p>
+</div>
+</main>
+<script src="assets/lib.js"></script>
+<script>
+const {$, h} = SS;
+SS.chrome();
+const NEEDS = [
+ ['Start a new project and align everyone','charter','A one-page charter is the contract between you, the sponsor and the team.'],
+ ['Choose which project to work on','project-selection','Scores candidates on benefit, effort, alignment and data availability.'],
+ ['Show the process boundaries and who is involved','sipoc','SIPOC is the high-level map you build before any detailed flowchart.'],
+ ['Understand what the customer really wants','voc-ctq','Converts vague customer comments into measurable CTQ requirements.'],
+ ['Calculate DPMO, sigma level or rolled yield','sigma-calculator','Defect-based performance metrics including RTY across process steps.'],
+ ['Decide how many samples to collect','sampling','Sample size for estimates and tests, plus a data collection plan.'],
+ ['Check if my gage / inspection is good enough','msa','Do this before collecting baseline data. Bad measurement means bad conclusions.'],
+ ['Look at my data: average, spread, shape, outliers','data-explorer','Descriptive statistics, histogram, run chart and a normality test.'],
+ ['Find out if the process meets spec (Cp, Cpk)','capability','Capability and expected ppm against customer specification limits.'],
+ ['Calculate takt, OEE, lead time, COPQ or payback','lean-calculators','Lean and financial calculators in one place.'],
+ ['Find the biggest defect types or causes','pareto','The vital few: usually 20% of causes give 80% of the problem.'],
+ ['Brainstorm and drill into root causes','root-cause','Fishbone for breadth, 5 Whys for depth.'],
+ ['Prove that a factor or change makes a real difference','hypothesis','t-tests, proportions, ANOVA, F-test and chi-square with a test picker.'],
+ ['Check if two variables are related','regression','Scatter plot, correlation, regression equation and prediction.'],
+ ['Prioritise failure risks','fmea','RPN ranking with recommended actions and re-scoring.'],
+ ['Find the best process settings','doe','Two-level factorial experiment with main effects and interactions.'],
+ ['Pick the best solution among options','solution-matrix','Weighted criteria matrix plus impact/effort quadrant.'],
+ ['Monitor the process after improvement','control-charts','Pick the right chart for your data type and flag out-of-control points.'],
+ ['Document who checks what and how to react','control-plan','The handover document for the process owner.']
+];
+const sel = $('#need'); NEEDS.forEach((n,i)=>sel.append(h('option',{value:i},n[0])));
+function upd(){const n=NEEDS[sel.value];$('#needgo').href=SS.toolUrl(n[1]);$('#needwhy').textContent=n[2];}
+sel.addEventListener('change',upd);upd();
+const host=$('#tools');
+['def','mea','ana','imp','con','ref'].forEach(p=>{
+  const ph=SS.PHASES[p], list=SS.TOOLS.filter(t=>t.phase===p);
+  if(!list.length) return;
+  const sec=h('section',{class:'phase-'+p,style:'margin-bottom:20px'},
+    h('h2',{style:'color:var(--accent)'},ph.name,h('span',{class:'tag'},list.length+' tools')),
+    h('p',{class:'small',style:'margin:-6px 0 10px'},ph.q),
+    h('div',{class:'grid g3'},...list.map(t=>h('a',{class:'tool-card',href:SS.toolUrl(t.id)},h('b',{},t.title),h('span',{},t.desc)))));
+  host.append(sec);
+});
+</script></body></html>
